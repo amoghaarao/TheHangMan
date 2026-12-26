@@ -1,32 +1,64 @@
+
 name: Build Windows EXE and Android APK
+
 on:
   workflow_dispatch:
+
 jobs:
   windows-exe:
     runs-on: windows-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install --upgrade pip kivy==2.3.1 pyinstaller==6.11.1
-      - run: pyinstaller --noconfirm --clean TheHangman.spec
-      - uses: actions/upload-artifact@v4
+
+      - name: Install Windows packages
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install kivy==2.3.1 pyinstaller==6.11.1
+
+      - name: Build EXE
+        env:
+          KIVY_GL_BACKEND: angle_sdl2
+        run: pyinstaller --noconfirm --clean TheHangman.spec
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
         with:
           name: TheHangman-Windows-EXE
           path: dist/TheHangman.exe
+
   android-apk:
     runs-on: ubuntu-22.04
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - run: sudo apt-get update && sudo apt-get install -y git zip unzip openjdk-17-jdk build-essential autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev
-      - run: python -m pip install --upgrade pip setuptools wheel "Cython<3" "buildozer==1.5.0"
-      - run: python scripts/pin_stable_buildozer_build_tools.py
-      - run: buildozer -v android debug
-      - uses: actions/upload-artifact@v4
+
+      - name: Install Android dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip openjdk-17-jdk build-essential autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev
+
+      - name: Install Buildozer
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install "Cython<3" "buildozer==1.5.0"
+
+      - name: Pin stable build tools
+        run: python scripts/pin_stable_buildozer_build_tools.py
+
+      - name: Build APK
+        run: buildozer -v android debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: TheHangman-Android-APK
           path: bin/*.apk
