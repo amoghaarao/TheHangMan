@@ -25,3 +25,7 @@ Output: `bin/*.apk`. The first Android build downloads the Android SDK/NDK and c
 
 ## One-click cloud build
 Push this folder to a GitHub repository, open **Actions**, choose **Build Windows EXE and Android APK**, then click **Run workflow**. When both jobs finish, download the two artifacts from the workflow run. No source changes are needed.
+
+
+## Easier Windows build
+On a Windows PC with Python installed, double-click `BUILD_EXE_ON_WINDOWS.bat`. It installs the build tools and creates `dist\TheHangman.exe`. This batch file is a builder, not the EXE itself.
