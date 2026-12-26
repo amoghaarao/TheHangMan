@@ -54,6 +54,9 @@ jobs:
       - name: Pin stable build tools
         run: python scripts/pin_stable_buildozer_build_tools.py
 
+      - name: Clean Android build
+        run: buildozer android clean
+
       - name: Build APK
         run: buildozer -v android debug
 
